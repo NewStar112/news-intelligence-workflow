@@ -8,7 +8,7 @@
 
 1. 复制 `config/account_allowlist.example.md`。
 2. 将副本命名为 `config/account_allowlist.local.md`。
-3. 填入自己的 Semi / Device 公司白名单。
+3. 填写自己希望跟踪的目标公司名单；可以是一份总名单，也可以按自定义业务、行业、产品、地区或研究主题分组，公司数量和分组数量均不限。还可以填写希望提取或排除的新闻主题；如不填写，默认采用项目的 Capex & Expansion 新闻范围。
 4. 不要将本地白名单提交到公开 GitHub 仓库。
 
 ## 2. 让 Agent 批量处理文件夹
@@ -17,7 +17,7 @@ Agent 需要具备读取本机文件夹、解析 Word/PDF、读取 Markdown Prom
 
 向 Agent 发送：
 
-> 请按照项目根目录的 `AGENT_WORKFLOW.md`、`prompts/02_batch_folder_workflow.md` 和 `prompts/01_news_extraction_prompt.md` 执行。处理文件夹 `[填写本地文件夹路径]` 中所有 `.docx` 和 `.pdf` 新闻，使用我的本地白名单配置 `[填写 account_allowlist.local.md 路径]`，将提取结果追加到 `[填写主库 Excel 路径]`。请逐篇处理、跨文件去重、校验 23 个字段，并汇报无法读取的文件和异常记录。
+> 请按照项目根目录的 `AGENT_WORKFLOW.md`、`prompts/02_batch_folder_workflow.md` 和 `prompts/01_news_extraction_prompt.md` 执行。处理文件夹 `[填写本地文件夹路径]` 中所有 `.docx` 和 `.pdf` 新闻，使用我的本地目标公司白名单及可选新闻关注配置 `[填写 account_allowlist.local.md 路径]`，将提取结果追加到 `[填写主库 Excel 路径]`。请逐篇处理、跨文件去重、校验 23 个字段，并汇报无法读取的文件和异常记录。
 
 Agent 应按单篇 Prompt 处理每份新闻，再汇总到 Excel 主库。不要把原始新闻文件或实际业务主库上传到公开仓库。
 
