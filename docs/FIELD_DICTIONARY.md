@@ -4,7 +4,7 @@ The Excel master database and HTML import dialog use the same exact 23-column sc
 
 | # | Field | Description |
 |---:|---|---|
-| 1 | `sbu_lv2` | `Semi` or `Device`, based on the configured account list and event type. |
+| 1 | `sbu_lv2` | User-defined business, industry, or research category. Use `General` if no category is configured. |
 | 2 | `account` | One canonical company/account name from the configured allowlist. |
 | 3 | `country` | Country where the investment/project is located. |
 | 4 | `site` | City, province/state, industrial park, or region explicitly stated. |
