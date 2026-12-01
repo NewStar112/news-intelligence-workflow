@@ -57,7 +57,7 @@ This repository provides reusable prompts, an Excel template, and a standalone m
 |---|---|
 | Folder-based batch processing / 文件夹批量处理 | Process `.docx` and text-based `.pdf` news files from a user-specified folder. / 批量处理用户指定文件夹中的 Word 和可提取文本的 PDF 新闻。 |
 | Document-level extraction / 逐篇新闻提取 | Apply the complete extraction prompt separately to each document. / 对每份新闻独立执行完整提取 Prompt。 |
-| Configurable account allowlists / 可配置公司白名单 | Use separate Semi and Device account lists supplied by each user. / 使用每位使用者自行提供的 Semi 与 Device 公司名单。 |
+| Configurable target watchlist / 可配置目标公司白名单 | Track any number of user-selected companies, in one list or optional user-defined groups. / 可自行选择任意数量的目标公司，可使用一份总名单或自定义分组。 |
 | 23-column Excel master / 23 字段 Excel 主库 | Store each qualifying event as one row in a consistent schema. / 每条符合条件的事件独立占据一行，统一保存为 23 列结构。 |
 | Cross-document deduplication / 跨文件去重 | Check new events against other source documents and the existing master workbook. / 对不同新闻来源及已有主库进行重复事件检查。 |
 | Four-language translation / 四语翻译 | Translate selected event fields into Simplified Chinese, Japanese, and Korean while retaining English source fields. / 保留英文原始字段，并将指定事件字段翻译为简体中文、日文和韩文。 |
@@ -121,22 +121,35 @@ Scanned PDFs, screenshots, and image-only documents are not OCR-processed. Use P
 
 扫描版 PDF、截图及纯图片文档不会进行 OCR。请使用可以选中文字、提取文本的 PDF。
 
-### Step 3 — Configure your account allowlists / 第三步：配置公司白名单
+### Step 3 — Configure your target companies and news focus / 第三步：配置目标公司白名单与新闻关注范围
 
-The extraction prompt requires two account lists:
+The workflow uses a **user-defined target company/account watchlist**. There is no fixed number of companies and no mandatory two-list structure. You may provide one consolidated list, or create multiple groups using categories that make sense for your own research.
 
-新闻提取 Prompt 必须配置两类公司名单：
+本工作流使用**用户自定义的目标公司/账户白名单**。公司数量不限，也不要求固定为两份名单。你可以只提供一份总名单，也可以按照自己的研究需要设置多个分组。
 
-- **Approved Semi accounts** — semiconductor-related accounts. / **Semi 白名单**——半导体相关公司。
-- **Approved Device accounts** — device, smartphone, smart-device, and related accounts. / **Device 白名单**——设备、智能手机、智能终端及相关公司。
+You can customize three things:
 
-For local configuration, copy `config/account_allowlist.example.md` and rename the copy to `config/account_allowlist.local.md`. Fill in your own lists.
+你可以自行设定三个方面：
 
-如需使用本地配置，请复制 `config/account_allowlist.example.md`，将副本命名为 `config/account_allowlist.local.md`，再填写自己的公司名单。
+- **Target companies / accounts** — the companies or accounts whose news you want to follow. / **目标公司/账户**——你希望持续跟踪新闻的公司或客户。
+- **Optional groups / categories** — your own business units, industries, product lines, regions, or research themes. Groups are optional; one flat list is enough. / **可选分组/分类**——可以按业务板块、行业、产品线、地区或研究主题分组；分组不是必需的，一份总名单即可。
+- **News focus** — the events you want to include or exclude, such as Capex, new factories, facility expansion, M&A, strategic investment, technology partnerships, or supply-chain changes. / **新闻关注范围**——自行定义希望提取或排除的事件，例如资本支出、新建工厂、设施扩建、并购、战略投资、技术合作或供应链变化。
 
-If you do not have a local configuration file, the Agent should ask you for both lists before extraction. Do not publish private company or customer lists to a public repository.
+For local configuration, copy `config/account_allowlist.example.md` and rename the copy to `config/account_allowlist.local.md`. Fill in your target companies and, if useful, your own category groups and news focus.
 
-如果没有本地配置文件，Agent 应在提取前向你询问两份名单。不要将私人公司名单或客户名单上传到公开仓库。
+如需使用本地配置，请复制 `config/account_allowlist.example.md`，将副本命名为 `config/account_allowlist.local.md`，填写目标公司名单，并根据需要补充自定义分类和新闻关注范围。
+
+If no local configuration file exists, the Agent should ask which companies/accounts you want to track. It may also ask about optional categories or news topics if these have not been specified. It must **not** require separate Semi and Device lists.
+
+如果没有本地配置文件，Agent 应询问你希望跟踪哪些公司/账户；如果尚未说明，也可以询问是否需要自定义分类或新闻主题，但**不得强制要求提供 Semi 和 Device 两份名单**。
+
+If no category is specified, the workflow uses `General` in the `sbu_lv2` field. If no news focus is specified, it uses the project's default Capex & Expansion scope. A custom focus can replace or refine that default when it remains compatible with the 23-column template.
+
+如果没有设置分类，工作流会在 `sbu_lv2` 字段中使用 `General`；如果没有指定新闻关注范围，则默认使用本项目的资本支出与扩建新闻范围。自定义关注范围可以在与现有 23 列模板兼容的前提下替换或细化默认范围。
+
+**Scope note / 范围说明：** The current 23-column Excel template is designed primarily for Capex & Expansion intelligence. If you want to track fundamentally different news types, such as earnings-only or product-launch-only news, the Excel fields and HTML dashboard may need to be adapted first.
+
+**范围说明：** 当前 23 列 Excel 模板主要面向资本支出与扩建情报。如果你希望处理完全不同类型的新闻，例如纯财报或纯产品发布，需要先相应调整 Excel 字段和 HTML Dashboard。
 
 ### Step 4 — Copy a prompt to your Agent / 第四步：复制 Prompt 给 Agent
 
@@ -176,18 +189,20 @@ https://github.com/NewStar112/news-intelligence-workflow
 
 处理文件夹中的全部 .docx 和可提取文本的 .pdf 文件，包括子文件夹中的文件。跳过临时文件、隐藏文件和不支持的格式。
 
-三、确认公司白名单
+三、确认我的目标公司白名单与新闻关注范围
 
 请检查是否存在我的本地配置文件：
 config/account_allowlist.local.md
 
-如果存在，请读取其中的 Semi 和 Device 公司白名单。
+如果存在，请读取其中的目标公司/账户名单、自定义分组、新闻关注范围和排除范围。
 
-如果不存在，请分别向我询问：
-1. Approved Semi accounts；
-2. Approved Device accounts。
+如果不存在，请先询问我希望跟踪哪些公司或账户。公司数量不限，可以是一份总名单，也可以按我自己的业务、行业、产品或研究主题分组；不要求固定为 Semi 和 Device 两份名单。
 
-在两份名单都配置完成前，不得开始正式提取。不得推断或自行编造公司名单。私人白名单只能用于本次处理，不得写入公开仓库或覆盖公开 Prompt 中的占位符。
+如我尚未说明，再询问是否需要自定义分类，以及希望提取或排除哪些新闻主题。不要替我推断或编造公司名单及研究重点。
+
+至少确认一份目标公司/账户名单后才能开始正式提取。若没有设置分类，sbu_lv2 使用 General；若没有指定新闻关注范围，则使用项目默认的 Capex & Expansion 范围。
+
+私人白名单和研究偏好只能用于本次处理，不得写入公开仓库或覆盖公开 Prompt 中的占位符。
 
 四、确认 Excel 主库
 
@@ -290,18 +305,20 @@ If you cannot access my local folder directly, explain how I can upload the docu
 
 Process all .docx and text-based .pdf files in the folder, including subfolders. Skip temporary files, hidden files, and unsupported formats.
 
-3. Confirm the account allowlists
+3. Confirm my target companies and news focus
 
 Check whether my local configuration file exists:
 config/account_allowlist.local.md
 
-If it exists, read the Approved Semi accounts and Approved Device accounts from it.
+If it exists, read the target company/account watchlist, optional user-defined groups, news topics to include, and exclusions.
 
-If it does not exist, ask me for both lists separately:
-- Approved Semi accounts
-- Approved Device accounts
+If it does not exist, ask which companies or accounts I want to track. There is no fixed number of companies and no required two-list structure. I may provide one consolidated list or multiple groups based on my own business units, industries, products, regions, or research themes.
 
-Do not begin extraction until both lists are configured. Never infer or invent account names. Use private lists only for this task; never write them into the public repository or replace the placeholders in the public prompt.
+If I have not specified them, ask whether I want custom category labels and which news topics or event types I want to include or exclude. Do not infer or invent my target companies or research focus.
+
+At least one target company/account list must be confirmed before extraction. If no category is configured, use `General` in `sbu_lv2`. If no news focus is specified, use the project's default Capex & Expansion scope.
+
+Use private watchlists and research preferences only for this task. Never write them into the public repository or replace the placeholders in the public prompt.
 
 4. Confirm the Excel master workbook
 
@@ -407,7 +424,7 @@ The master workbook uses exactly 23 columns. Do not rename or reorder them.
 
 | # | Field / 字段 | Description / 说明 |
 |---:|---|---|
-| 1 | `sbu_lv2` | Business classification: `Semi` or `Device`. / 业务分类：`Semi` 或 `Device`。 |
+| 1 | `sbu_lv2` | User-defined business, industry, or research category; use `General` if none is configured. / 用户自定义的业务、行业或研究分类；未设置时使用 `General`。 |
 | 2 | `account` | Canonical account name from the approved allowlist. / 白名单中的标准公司名称。 |
 | 3 | `country` | Country of the project or investment. / 项目或投资所在国家。 |
 | 4 | `site` | City, province/state, industrial park, or region. / 城市、省州、工业园区或地区。 |
