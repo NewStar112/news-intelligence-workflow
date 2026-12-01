@@ -16,7 +16,30 @@
 
 ## Dashboard 预览
 
-项目根目录的 [`index.html`](index.html) 是空白数据版四语 Dashboard。上传仓库后，如需在线预览，可按 `docs/GITHUB_UPLOAD_GUIDE.md` 开启 GitHub Pages，并从 `main` 分支的根目录发布。Pages 站点可能公开到互联网，因此只发布本项目中的空白演示页面，不要发布已导入真实业务数据的 HTML。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>English</strong><br>
+      <img src="docs/images/dashboard-preview-en.png" width="100%">
+    </td>
+    <td align="center" width="50%">
+      <strong>简体中文</strong><br>
+      <img src="docs/images/dashboard-preview-zh.png" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>日本語</strong><br>
+      <img src="docs/images/dashboard-preview-ja.png" width="100%">
+    </td>
+    <td align="center" width="50%">
+      <strong>한국어</strong><br>
+      <img src="docs/images/dashboard-preview-ko.png" width="100%">
+    </td>
+  </tr>
+</table>
+
 
 ## What it does
 
