@@ -1,25 +1,40 @@
-# Account Allowlist — Local Configuration Template
+# Target Account Watchlist & News Focus — Local Configuration Template
 
-Copy this file to `account_allowlist.local.md` and fill it in locally.
+Copy this file to `account_allowlist.local.md` and customize it for your own research needs.
 
-Do not commit `account_allowlist.local.md` if it contains confidential customer, account, supplier, or business information. The repository `.gitignore` excludes that local file.
+Do not commit `account_allowlist.local.md` if it contains confidential company, customer, supplier, or business information. The repository `.gitignore` excludes that local file.
 
-## Approved Semi accounts
+You may use one simple list or create multiple groups. There is no fixed number of companies or required group structure.
 
-- [Add canonical company/account names here]
+## Target companies / accounts (required)
 
-## Approved Device accounts
+Add the canonical company or account names you want to track. One list is enough.
 
-- [Add canonical company/account names here]
+- [Company / account name]
+- [Company / account name]
+- [Add as many as needed]
 
-## Optional target materials / scope notes
+## Optional account groups / categories
 
-- Adhesives
-- Coatings
-- Underfills
-- Encapsulants
-- Solder-related materials
-- Thermal interface materials
-- [Add or remove categories to match your own research scope]
+Use these only if grouping is useful for your research. You may define any labels, such as business units, industries, products, regions, or themes. If you do not need groups, leave this section blank.
 
-The extraction prompt requires both account allowlists. If either list is not configured, the Agent must ask before extracting.
+- [Category label]: [Company / account names]
+- [Category label]: [Company / account names]
+
+If no category is defined, use `General` in the `sbu_lv2` field.
+
+## News topics / events to include (optional)
+
+Describe the news you want the Agent to extract. You may add, remove, or replace topics.
+
+- [Examples: capital expenditure, new factory construction, facility expansion, M&A, strategic investment, technology partnership, supply-chain changes]
+
+If this section is blank, the Agent uses the project's default Capex & Expansion news scope.
+
+## News topics / events to exclude (optional)
+
+- [Add topics or event types that are not relevant to your research]
+
+## Additional research instructions (optional)
+
+- [Preferred countries, regions, products, business segments, date range, source preferences, or other rules]
