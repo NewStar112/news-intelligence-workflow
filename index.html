@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>News Intelligence · Capex Intelligence Dashboard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI", Arial, sans-serif; background: #f0f2f7; color: #222; font-size: 13px; }
+
+/* ── Header ── */
+.db-header { background: linear-gradient(135deg, #c00 0%, #7b0000 100%); color: #fff; padding: 18px 28px 14px; }
+.db-header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.db-header h1 { font-size: 17px; font-weight: 700; }
+.db-header p  { margin-top: 4px; opacity: .82; font-size: 11px; }
+.language-control { display: flex; align-items: center; gap: 7px; margin-left: auto; }
+.language-control label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,.88); }
+.language-control select { height: 29px; min-width: 105px; padding: 4px 28px 4px 9px; border: 1px solid rgba(255,255,255,.55); border-radius: 5px; background: #fff; color: #333; font-size: 12px; outline: none; cursor: pointer; }
+.language-control select:focus { box-shadow: 0 0 0 2px rgba(255,255,255,.28); }
+
+/* ── Stats row ── */
+.db-stats { display: flex; gap: 10px; padding: 12px 28px; background: #fff; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+.stat-card { background: #f4f6fb; border: 1px solid #dde; border-radius: 8px; padding: 9px 18px; text-align: center; min-width: 90px; }
+.stat-num  { font-size: 22px; font-weight: 700; color: #b00000; }
+.stat-lbl  { font-size: 11px; color: #888; margin-top: 2px; }
+
+/* ── Filters ── */
+.db-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; padding: 10px 28px; background: #fff; border-bottom: 1px solid #ddd; }
+.filter-group { display: flex; flex-direction: column; gap: 3px; min-width: 110px; flex: 1; }
+.filter-group label { font-size: 11px; color: #666; font-weight: 600; }
+.filter-group select,
+.filter-group input  { font-size: 12px; padding: 5px 8px; border: 1px solid #ccc; border-radius: 5px; background: #fff; color: #222; height: 30px; outline: none; }
+.filter-group select:focus,
+.filter-group input:focus { border-color: #1a237e; box-shadow: 0 0 0 2px rgba(26,35,126,.12); }
+
+/* ── Toolbar buttons — FIXED ── */
+.db-toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 28px; background: #fff; border-bottom: 1px solid #ddd; flex-wrap: wrap; }
+.db-toolbar span { font-size: 12px; color: #666; margin-right: 4px; }
+
+.btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-family: "Segoe UI", Arial, sans-serif; padding: 6px 14px; border-radius: 5px; cursor: pointer; white-space: nowrap; font-weight: 600; transition: opacity .15s, box-shadow .15s; }
+.btn:hover { opacity: .88; }
+.btn:active { transform: scale(.98); }
+
+.btn-primary  { background: #1a237e; color: #fff;    border: 1.5px solid #1a237e; }
+.btn-success  { background: #2e7d32; color: #fff;    border: 1.5px solid #2e7d32; }
+.btn-outline  { background: #fff;    color: #1a237e; border: 1.5px solid #1a237e; }
+.btn-reset    { background: #fff;    color: #555;    border: 1.5px solid #aaa;    font-weight: 400; }
+.btn-reset:hover { background: #f4f6fb; }
+
+/* ── Results count ── */
+.results-bar { padding: 6px 28px; font-size: 11px; color: #666; background: #f9fafc; border-bottom: 1px solid #ddd; }
+
+/* ── Table ── */
+.db-table-wrap { overflow-x: auto; background: #fff; }
+table { width: 100%; border-collapse: collapse; min-width: 1300px; }
+thead tr { background: #1a237e; color: #fff; }
+thead th { padding: 9px 8px; text-align: left; font-size: 11px; font-weight: 600; white-space: nowrap; border-right: 1px solid #2d3a8c; position: sticky; top: 0; }
+thead th:last-child { border-right: none; }
+tbody tr { border-bottom: 1px solid #efefef; }
+tbody tr:hover { background: #eef1fb !important; }
+td { padding: 8px 8px; vertical-align: top; border-right: 1px solid #f0f0f0; color: #222; }
+td:last-child { border-right: none; }
+
+.sbu-badge  { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #fff; }
+.sbu-semi   { background: #1a237e; }
+.sbu-device { background: #4a148c; }
+
+.badge-off    { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.badge-nonoff { background: #fff8e1; color: #f57f17; border: 1px solid #ffe082; border-radius: 4px; padding: 2px 6px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+
+.td-account  { font-weight: 700; color: #1a237e; min-width: 110px; }
+.td-expand   { min-width: 220px; max-width: 280px; line-height: 1.5; }
+.td-comment  { min-width: 180px; max-width: 240px; line-height: 1.5; color: #555; font-size: 11px; }
+.td-timeline { min-width: 130px; color: #666; font-size: 11px; }
+.td-num      { text-align: right; white-space: nowrap; min-width: 80px; }
+.td-rate     { font-size: 11px; color: #777; min-width: 120px; }
+.td-src2     { font-size: 11px; color: #1565c0; word-break: break-all; max-width: 120px; }
+.td-date     { white-space: nowrap; color: #666; font-size: 11px; }
+.empty-row td { text-align: center; padding: 48px; color: #bbb; font-size: 14px; }
+
+.btn-del { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px; border: 1px solid #e0b0b0; background: #fff0f0; color: #b00000; cursor: pointer; font-size: 14px; line-height: 1; transition: background .15s; }
+.btn-del:hover { background: #b00000; color: #fff; border-color: #b00000; }
+.td-del { text-align: center; width: 36px; min-width: 36px; vertical-align: middle; }
+
+/* ── Footer ── */
+.db-footer { text-align: center; color: #bbb; font-size: 11px; padding: 18px 0 32px; background: #f0f2f7; }
+
+/* ── Modal ── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #fff; border-radius: 10px; border: 1px solid #ddd; padding: 22px 24px; width: 520px; max-width: 96vw; box-shadow: 0 4px 24px rgba(0,0,0,.18); }
+.modal h2 { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #1a237e; }
+.modal p  { font-size: 12px; color: #555; margin-bottom: 8px; line-height: 1.6; }
+.modal .field-list { font-size: 11px; font-family: "Courier New", monospace; background: #f4f6fb; padding: 7px 10px; border-radius: 5px; overflow-x: auto; white-space: nowrap; margin-bottom: 10px; color: #333; border: 1px solid #dde; }
+.modal textarea { width: 100%; height: 140px; font-size: 11px; font-family: "Courier New", monospace; border: 1px solid #ccc; border-radius: 5px; padding: 8px; background: #fafafa; color: #222; resize: vertical; outline: none; }
+.modal textarea:focus { border-color: #1a237e; }
+.modal-hint { font-size: 11px; color: #999; margin-top: 6px; }
+.modal-btns { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+</style>
+</head>
+<body>
+
+<div class="db-header">
+  <div class="db-header-top">
+    <div>
+      <h1 data-i18n="title">&#128308; News Intelligence &middot; Capex &amp; Expansion Intelligence</h1>
+      <p id="db-meta"><span data-i18n="lastUpdated">Last updated</span>: <span id="meta-date">—</span> &nbsp;|&nbsp; <span data-i18n="dataRange">Data range</span>: <span id="meta-range">—</span> &nbsp;|&nbsp; <span data-i18n="internalOnly">For research reference</span></p>
+    </div>
+    <div class="language-control">
+      <label for="language-select" data-i18n="language">Language</label>
+      <select id="language-select" aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="db-stats">
+  <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-lbl" data-i18n="totalEvents">Total events</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-semi">0</div><div class="stat-lbl" data-i18n="semi">Semi</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-device">0</div><div class="stat-lbl" data-i18n="device">Device</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-countries">0</div><div class="stat-lbl" data-i18n="countries">Countries</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-official">0</div><div class="stat-lbl" data-i18n="officialSources">Official sources</div></div>
+  <div class="stat-card"><div class="stat-num" id="s-filtered">0</div><div class="stat-lbl" data-i18n="shownFiltered">Shown (filtered)</div></div>
+</div>
+
+<div class="db-filters">
+  <div class="filter-group">
+    <label data-i18n="sbuLv2">SBU Lv2</label>
+    <select id="f-sbu"><option value="" data-i18n="all">All</option></select>
+  </div>
+  <div class="filter-group">
+    <label data-i18n="country">Country</label>
+    <select id="f-country"><option value="" data-i18n="all">All</option></select>
+  </div>
+  <div class="filter-group">
+    <label data-i18n="account">Account</label>
+    <select id="f-account"><option value="" data-i18n="all">All</option></select>
+  </div>
+  <div class="filter-group">
+    <label data-i18n="sourceType">Source type</label>
+    <select id="f-source">
+      <option value="" data-i18n="all">All</option>
+      <option value="Official" data-i18n="official">Official</option>
+      <option value="Non-official" data-i18n="nonOfficial">Non-official</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label data-i18n="year">Year</label>
+    <select id="f-year"><option value="" data-i18n="all">All</option></select>
+  </div>
+  <div class="filter-group" style="min-width:180px; flex:2;">
+    <label data-i18n="search">Search</label>
+    <input type="text" id="f-search" placeholder="Company, country, keyword…" data-i18n-placeholder="searchPlaceholder">
+  </div>
+  <button class="btn btn-reset" onclick="resetFilters()">✕ <span data-i18n="clearFilters">Clear filters</span></button>
+</div>
+
+<div class="db-toolbar">
+  <span data-i18n="dataManagement">Data management:</span>
+  <button class="btn btn-primary" onclick="openImport()">&#8679; <span data-i18n="importRows">Import CSV rows</span></button>
+  <button class="btn btn-outline" onclick="exportCSV()">&#8681; <span data-i18n="exportCsv">Export as CSV</span></button>
+  <button class="btn btn-success" onclick="saveHTML()">&#128190; <span data-i18n="saveHtml">Save updated HTML</span></button>
+</div>
+
+<div class="results-bar" id="results-bar">Showing 0 of 0 events</div>
+
+<div class="db-table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th data-i18n="sbuLv2">SBU Lv2</th>
+        <th data-i18n="account">Account</th>
+        <th data-i18n="country">Country</th>
+        <th data-i18n="site">Site</th>
+        <th data-i18n="expansion">Expansion</th>
+        <th data-i18n="capex">Capex</th>
+        <th data-i18n="capexMeur">Capex [MEUR]</th>
+        <th data-i18n="rate">Rate</th>
+        <th data-i18n="timeline">Timeline</th>
+        <th data-i18n="newsDate">News date</th>
+        <th data-i18n="sourceType">Source type</th>
+        <th data-i18n="source1">Source 1</th>
+        <th data-i18n="source2">Source 2</th>
+        <th data-i18n="comment">Comment</th>
+        <th style="width:36px;text-align:center;" data-i18n="deleteShort">Del</th>
+      </tr>
+    </thead>
+    <tbody id="db-tbody"></tbody>
+  </table>
+</div>
+
+<div class="db-footer" data-i18n="footer">Standalone HTML dashboard &middot; No server required</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="import-modal">
+  <div class="modal">
+    <h2>&#8679; <span data-i18n="importTitle">Import CSV rows from Excel</span></h2>
+    <p data-i18n-html="importInstructions">In Excel: select the <strong>header row + data rows</strong> → <strong>Ctrl+C</strong> → paste below. Tab-separated (Excel default) and comma-separated both work. New rows are <strong>appended</strong> to existing data.</p>
+    <div class="field-list">sbu_lv2 &nbsp;| account &nbsp;| country &nbsp;| site &nbsp;| expansion &nbsp;| capex &nbsp;| capex_meur &nbsp;| rate &nbsp;| timeline &nbsp;| news_publish_date &nbsp;| announce_source &nbsp;| source1 &nbsp;| source2 &nbsp;| comment &nbsp;| timeline_zh &nbsp;| expansion_zh &nbsp;| comment_zh &nbsp;| timeline_ja &nbsp;| expansion_ja &nbsp;| comment_ja &nbsp;| timeline_ko &nbsp;| expansion_ko &nbsp;| comment_ko</div>
+    <textarea id="import-text" placeholder="Paste Excel rows here (include header row)…" data-i18n-placeholder="importPlaceholder"></textarea>
+    <div class="modal-hint" data-i18n-html="importHint">&#128161; Tip: Select row 1 (headers) through your last data row in Excel, Ctrl+C, then paste here.</div>
+    <div class="modal-btns">
+      <button class="btn btn-reset" onclick="closeImport()" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" onclick="doImport()" data-i18n="importAppend">Import &amp; append</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Field definitions ──────────────────────────────────────────────────────
+const FIELDS = ['sbu_lv2','account','country','site','expansion','capex','capex_meur',
+                'rate','timeline','news_publish_date','announce_source','source1','source2','comment',
+                'timeline_zh','expansion_zh','comment_zh',
+                'timeline_ja','expansion_ja','comment_ja',
+                'timeline_ko','expansion_ko','comment_ko'];
+const TRANSLATED_FIELDS = new Set(['timeline','expansion','comment']);
+const DOCUMENT_LANG = { en: 'en', zh: 'zh-CN', ja: 'ja', ko: 'ko' };
+const DATE_LOCALE = { en: 'en-GB', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' };
+
+// ── Self-contained multilingual interface ─────────────────────────────────
+const I18N = {
+  en: {
+    pageTitle: 'News Intelligence · Capex Intelligence Dashboard',
+    title: '🔴 News Intelligence · Capex & Expansion Intelligence',
+    lastUpdated: 'Last updated',
+    dataRange: 'Data range',
+    internalOnly: 'For research reference',
+    language: 'Language',
+    totalEvents: 'Total events',
+    semi: 'Semi',
+    device: 'Device',
+    countries: 'Countries',
+    officialSources: 'Official sources',
+    shownFiltered: 'Shown (filtered)',
+    sbuLv2: 'SBU Lv2',
+    all: 'All',
+    country: 'Country',
+    account: 'Account',
+    sourceType: 'Source type',
+    official: 'Official',
+    nonOfficial: 'Non-official',
+    year: 'Year',
+    search: 'Search',
+    searchPlaceholder: 'Company, country, keyword…',
+    clearFilters: 'Clear filters',
+    dataManagement: 'Data management:',
+    importRows: 'Import CSV rows',
+    exportCsv: 'Export as CSV',
+    saveHtml: 'Save updated HTML',
+    site: 'Site',
+    expansion: 'Expansion',
+    capex: 'Capex',
+    capexMeur: 'Capex [MEUR]',
+    rate: 'Rate',
+    timeline: 'Timeline',
+    newsDate: 'News date',
+    source1: 'Source 1',
+    source2: 'Source 2',
+    comment: 'Comment',
+    deleteShort: 'Del',
+    deleteTitle: 'Delete this row',
+    footer: 'Standalone HTML dashboard · No server required',
+    importTitle: 'Import CSV rows from Excel',
+    importInstructions: 'In Excel: select the <strong>header row + data rows</strong> → <strong>Ctrl+C</strong> → paste below. Tab-separated (Excel default) and comma-separated both work. New rows are <strong>appended</strong> to existing data.',
+    importPlaceholder: 'Paste Excel rows here (include header row)…',
+    importHint: '&#128161; Tip: Select row 1 (headers) through your last data row in Excel, Ctrl+C, then paste here.',
+    cancel: 'Cancel',
+    importAppend: 'Import & append',
+    showingResults: 'Showing {shown} of {total} events',
+    noMatches: 'No events yet. Import rows from Excel to get started.',
+    nothingToImport: 'Nothing to import.',
+    parseFailed: 'Could not parse any rows.\n\nMake sure:\n• First line is the header row\n• Column names match the field list shown\n• You included the header row when copying from Excel',
+    importSuccess: '✓ Imported {count} row(s). Total events: {total}.\n\nClick “Save updated HTML” to save a new standalone file with all data embedded.',
+    thisRow: 'this row',
+    deleteConfirm: 'Delete “{label}”?\n\nThis cannot be undone unless you saved a copy.',
+    saveDataError: 'Could not locate the embedded data block. Please contact the tool maintainer.'
+  },
+  zh: {
+    pageTitle: '行业新闻 · 资本支出情报 Dashboard',
+    title: '🔴 行业新闻 · 资本支出与扩产情报',
+    lastUpdated: '最近更新',
+    dataRange: '数据范围',
+    internalOnly: '研究参考',
+    language: '语言',
+    totalEvents: '事件总数',
+    semi: '半导体',
+    device: '设备',
+    countries: '国家/地区',
+    officialSources: '官方来源',
+    shownFiltered: '当前显示',
+    sbuLv2: '二级业务单元',
+    all: '全部',
+    country: '国家/地区',
+    account: '客户',
+    sourceType: '来源类型',
+    official: '官方',
+    nonOfficial: '非官方',
+    year: '年份',
+    search: '搜索',
+    searchPlaceholder: '公司、国家或关键词…',
+    clearFilters: '清除筛选',
+    dataManagement: '数据管理：',
+    importRows: '导入 CSV 数据',
+    exportCsv: '导出 CSV',
+    saveHtml: '保存更新后的 HTML',
+    site: '地点',
+    expansion: '投资/扩产内容',
+    capex: '资本支出',
+    capexMeur: '资本支出（百万欧元）',
+    rate: '汇率',
+    timeline: '时间线',
+    newsDate: '新闻日期',
+    source1: '来源 1',
+    source2: '来源 2',
+    comment: '摘要',
+    deleteShort: '删除',
+    deleteTitle: '删除此行',
+    footer: '独立 HTML 看板 · 无需服务器',
+    importTitle: '从 Excel 导入数据',
+    importInstructions: '在 Excel 中选择<strong>表头行和数据行</strong> → 按 <strong>Ctrl+C</strong> → 粘贴到下方。支持 Excel 默认的制表符分隔格式和逗号分隔格式。新数据将<strong>追加</strong>到现有数据中。',
+    importPlaceholder: '在此粘贴 Excel 数据（请包含表头行）…',
+    importHint: '&#128161; 提示：在 Excel 中从第 1 行表头选到最后一行数据，按 Ctrl+C，然后粘贴到这里。',
+    cancel: '取消',
+    importAppend: '导入并追加',
+    showingResults: '当前显示 {shown} 条，共 {total} 条事件',
+    noMatches: '目前还没有新闻事件，请从 Excel 导入数据开始使用。',
+    nothingToImport: '没有可导入的内容。',
+    parseFailed: '未能解析出任何数据行。\n\n请确认：\n• 第一行是表头\n• 列名与页面显示的字段列表一致\n• 从 Excel 复制时包含了表头行',
+    importSuccess: '✓ 已导入 {count} 行，当前共有 {total} 条事件。\n\n请点击“保存更新后的 HTML”，生成包含全部数据的新自包含文件。',
+    thisRow: '此行',
+    deleteConfirm: '确定删除“{label}”吗？\n\n除非已经保存副本，否则此操作无法撤销。',
+    saveDataError: '无法找到内嵌数据区，请联系工具维护人员。'
+  },
+  ja: {
+    pageTitle: 'News Intelligence · 設備投資インテリジェンス Dashboard',
+    title: '🔴 News Intelligence · 設備投資・拡張インテリジェンス',
+    lastUpdated: '最終更新',
+    dataRange: 'データ範囲',
+    internalOnly: '調査・参考用',
+    language: '言語',
+    totalEvents: 'イベント総数',
+    semi: '半導体',
+    device: 'デバイス',
+    countries: '国・地域',
+    officialSources: '公式情報源',
+    shownFiltered: '表示中',
+    sbuLv2: 'SBU Lv2',
+    all: 'すべて',
+    country: '国・地域',
+    account: 'アカウント',
+    sourceType: '情報源タイプ',
+    official: '公式',
+    nonOfficial: '非公式',
+    year: '年',
+    search: '検索',
+    searchPlaceholder: '企業、国、キーワード…',
+    clearFilters: 'フィルターをクリア',
+    dataManagement: 'データ管理：',
+    importRows: 'CSVデータをインポート',
+    exportCsv: 'CSVとしてエクスポート',
+    saveHtml: '更新済みHTMLを保存',
+    site: '拠点',
+    expansion: '投資・拡張内容',
+    capex: '設備投資額',
+    capexMeur: '設備投資額［百万EUR］',
+    rate: '為替レート',
+    timeline: 'タイムライン',
+    newsDate: 'ニュース公開日',
+    source1: '情報源 1',
+    source2: '情報源 2',
+    comment: '概要',
+    deleteShort: '削除',
+    deleteTitle: 'この行を削除',
+    footer: 'スタンドアロンHTMLダッシュボード · サーバー不要',
+    importTitle: 'ExcelからCSVデータをインポート',
+    importInstructions: 'Excelで<strong>ヘッダー行とデータ行</strong>を選択 → <strong>Ctrl+C</strong> → 下欄に貼り付けてください。Excel標準のタブ区切りとカンマ区切りの両方に対応しています。新しい行は既存データに<strong>追加</strong>されます。',
+    importPlaceholder: 'Excelデータをここに貼り付けてください（ヘッダー行を含む）…',
+    importHint: '&#128161; ヒント：Excelの1行目（ヘッダー）から最終データ行まで選択し、Ctrl+Cでコピーしてここに貼り付けます。',
+    cancel: 'キャンセル',
+    importAppend: 'インポートして追加',
+    showingResults: '全{total}件中{shown}件を表示',
+    noMatches: 'まだイベントがありません。Excelからデータをインポートしてください。',
+    nothingToImport: 'インポートするデータがありません。',
+    parseFailed: 'データ行を解析できませんでした。\n\n次をご確認ください：\n• 1行目がヘッダー行であること\n• 列名が表示されているフィールド一覧と一致していること\n• Excelからコピーする際にヘッダー行を含めていること',
+    importSuccess: '✓ {count}行をインポートしました。イベント総数：{total}件。\n\n「更新済みHTMLを保存」をクリックすると、全データを埋め込んだ新しい自己完結型ファイルを保存できます。',
+    thisRow: 'この行',
+    deleteConfirm: '「{label}」を削除しますか？\n\n保存済みのコピーがない場合、この操作は元に戻せません。',
+    saveDataError: '埋め込みデータ領域が見つかりません。ツール管理者にお問い合わせください。'
+  },
+  ko: {
+    pageTitle: 'News Intelligence · 설비투자 인텔리전스 Dashboard',
+    title: '🔴 News Intelligence · 설비투자 및 증설 인텔리전스',
+    lastUpdated: '최근 업데이트',
+    dataRange: '데이터 범위',
+    internalOnly: '조사·참고용',
+    language: '언어',
+    totalEvents: '전체 이벤트',
+    semi: '반도체',
+    device: '디바이스',
+    countries: '국가/지역',
+    officialSources: '공식 출처',
+    shownFiltered: '현재 표시',
+    sbuLv2: 'SBU Lv2',
+    all: '전체',
+    country: '국가/지역',
+    account: 'Account',
+    sourceType: '출처 유형',
+    official: '공식',
+    nonOfficial: '비공식',
+    year: '연도',
+    search: '검색',
+    searchPlaceholder: '회사, 국가 또는 키워드…',
+    clearFilters: '필터 지우기',
+    dataManagement: '데이터 관리:',
+    importRows: 'CSV 데이터 가져오기',
+    exportCsv: 'CSV로 내보내기',
+    saveHtml: '업데이트된 HTML 저장',
+    site: '사업장',
+    expansion: '투자/증설 내용',
+    capex: '설비투자액',
+    capexMeur: '설비투자액[백만 EUR]',
+    rate: '환율',
+    timeline: '일정',
+    newsDate: '뉴스 발행일',
+    source1: '출처 1',
+    source2: '출처 2',
+    comment: '요약',
+    deleteShort: '삭제',
+    deleteTitle: '이 행 삭제',
+    footer: '독립 실행형 HTML 대시보드 · 서버 불필요',
+    importTitle: 'Excel에서 CSV 데이터 가져오기',
+    importInstructions: 'Excel에서 <strong>헤더 행과 데이터 행</strong>을 선택 → <strong>Ctrl+C</strong> → 아래에 붙여넣으십시오. Excel 기본 탭 구분 형식과 쉼표 구분 형식을 모두 지원합니다. 새 행은 기존 데이터에 <strong>추가</strong>됩니다.',
+    importPlaceholder: '여기에 Excel 데이터를 붙여넣으십시오(헤더 행 포함)…',
+    importHint: '&#128161; 팁: Excel의 1행 헤더부터 마지막 데이터 행까지 선택하고 Ctrl+C로 복사한 뒤 여기에 붙여넣으십시오.',
+    cancel: '취소',
+    importAppend: '가져와서 추가',
+    showingResults: '전체 {total}건 중 {shown}건 표시',
+    noMatches: '아직 이벤트가 없습니다. Excel에서 데이터를 가져오십시오.',
+    nothingToImport: '가져올 데이터가 없습니다.',
+    parseFailed: '데이터 행을 분석할 수 없습니다.\n\n다음을 확인하십시오:\n• 첫 번째 행이 헤더 행인지\n• 열 이름이 표시된 필드 목록과 일치하는지\n• Excel에서 복사할 때 헤더 행을 포함했는지',
+    importSuccess: '✓ {count}개 행을 가져왔습니다. 전체 이벤트: {total}건.\n\n“업데이트된 HTML 저장”을 클릭하면 모든 데이터가 포함된 새 독립 실행형 파일을 저장할 수 있습니다.',
+    thisRow: '이 행',
+    deleteConfirm: '“{label}”을 삭제하시겠습니까?\n\n저장된 복사본이 없으면 이 작업을 되돌릴 수 없습니다.',
+    saveDataError: '내장 데이터 영역을 찾을 수 없습니다. 도구 관리자에게 문의하십시오.'
+  }
+};
+
+function getSavedLanguage() {
+  try {
+    const saved = localStorage.getItem('news-intelligence-language');
+    return I18N[saved] ? saved : 'en';
+  } catch (_) {
+    return 'en';
+  }
+}
+
+let currentLanguage = getSavedLanguage();
+
+function t(key, variables = {}) {
+  const template = I18N[currentLanguage][key] ?? I18N.en[key] ?? key;
+  return String(template).replace(/\{(\w+)\}/g, (_, name) =>
+    Object.prototype.hasOwnProperty.call(variables, name) ? variables[name] : `{${name}}`
+  );
+}
+
+function applyTranslations() {
+  document.documentElement.lang = DOCUMENT_LANG[currentLanguage] || 'en';
+  document.title = t('pageTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  const languageSelect = document.getElementById('language-select');
+  languageSelect.value = currentLanguage;
+  languageSelect.setAttribute('aria-label', t('language'));
+}
+
+function setLanguage(language) {
+  currentLanguage = I18N[language] ? language : 'en';
+  try { localStorage.setItem('news-intelligence-language', currentLanguage); } catch (_) {}
+  applyTranslations();
+  populateFilters();
+  render();
+}
+
+// ── Row ID counter (used for stable delete targeting) ─────────────────────
+let _nextId = 0;
+function assignIds(rows) { rows.forEach(r => { if (r._id === undefined) r._id = _nextId++; }); return rows; }
+
+// ── Data store (starts empty; add rows via Import) ─────────────────────────
+let allData = assignIds([]);
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function esc(s) {
+  return String(s || '—')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function displayValue(row, field) {
+  if (currentLanguage === 'en' || !TRANSLATED_FIELDS.has(field)) return row[field];
+  const translated = row[field + '_' + currentLanguage];
+  return translated !== undefined && translated !== null && String(translated).trim()
+    ? translated
+    : row[field];
+}
+
+function buildOptions(sel, values) {
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">' + t('all') + '</option>';
+  [...new Set(values)].filter(Boolean).sort().forEach(v => {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    if (v === cur) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function populateFilters() {
+  buildOptions(document.getElementById('f-sbu'),     allData.map(d => d.sbu_lv2));
+  buildOptions(document.getElementById('f-country'), allData.map(d => d.country));
+  buildOptions(document.getElementById('f-account'), allData.map(d => d.account));
+  const fy = document.getElementById('f-year');
+  const curY = fy.value;
+  fy.innerHTML = '<option value="">' + t('all') + '</option>';
+  [...new Set(allData.map(d => { const m = String(d.news_publish_date||'').match(/\d{4}/); return m ? m[0] : null; }).filter(Boolean))].sort()
+    .forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; if(y===curY) o.selected=true; fy.appendChild(o); });
+}
+
+function getFiltered() {
+  const sbu    = document.getElementById('f-sbu').value;
+  const cntry  = document.getElementById('f-country').value;
+  const acct   = document.getElementById('f-account').value;
+  const src    = document.getElementById('f-source').value;
+  const year   = document.getElementById('f-year').value;
+  const q      = document.getElementById('f-search').value.toLowerCase().trim();
+  return allData.filter(d => {
+    if (sbu   && d.sbu_lv2        !== sbu)   return false;
+    if (cntry && d.country         !== cntry) return false;
+    if (acct  && d.account         !== acct)  return false;
+    if (src   && d.announce_source !== src)   return false;
+    if (year) { const m = String(d.news_publish_date||'').match(/\d{4}/); if (!m || m[0] !== year) return false; }
+    if (q) { const hay = FIELDS.map(f => d[f]||'').join(' ').toLowerCase(); if (!hay.includes(q)) return false; }
+    return true;
+  });
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function renderStats(filtered) {
+  document.getElementById('s-total').textContent    = allData.length;
+  document.getElementById('s-semi').textContent     = allData.filter(d => d.sbu_lv2 === 'Semi').length;
+  document.getElementById('s-device').textContent   = allData.filter(d => d.sbu_lv2 === 'Device').length;
+  document.getElementById('s-countries').textContent= new Set(allData.map(d => d.country)).size;
+  document.getElementById('s-official').textContent = allData.filter(d => d.announce_source && d.announce_source.trim() === 'Official').length;
+  document.getElementById('s-filtered').textContent = filtered.length;
+  document.getElementById('results-bar').textContent = t('showingResults', {
+    shown: filtered.length,
+    total: allData.length
+  });
+  const dates = allData.map(d => d.news_publish_date).filter(d => d && d !== 'Undisclosed' && d !== 'N/A').sort();
+  document.getElementById('meta-range').textContent = dates.length ? dates[0] + ' → ' + dates[dates.length-1] : '—';
+  const dateLocale = DATE_LOCALE[currentLanguage] || 'en-GB';
+  document.getElementById('meta-date').textContent = new Date().toLocaleDateString(dateLocale, {day:'2-digit',month:'short',year:'numeric'});
+}
+
+function renderTable(filtered) {
+  const tbody = document.getElementById('db-tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="15">' + esc(t('noMatches')) + '</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map((d, i) => {
+    const bg  = i % 2 === 0 ? '#ffffff' : '#f8f9fb';
+    const cls = d.sbu_lv2 === 'Device' ? 'sbu-device' : 'sbu-semi';
+    const src = (String(d.announce_source||'').trim().toLowerCase() === 'official')
+      ? '<span class="badge-off">Official</span>'
+      : '<span class="badge-nonoff">Non-official</span>';
+    return `<tr style="background:${bg}">
+      <td><span class="sbu-badge ${cls}">${esc(d.sbu_lv2)}</span></td>
+      <td class="td-account">${esc(d.account)}</td>
+      <td style="white-space:nowrap">${esc(d.country)}</td>
+      <td>${esc(d.site)}</td>
+      <td class="td-expand">${esc(displayValue(d, 'expansion'))}</td>
+      <td class="td-num">${esc(d.capex)}</td>
+      <td class="td-num">${esc(d.capex_meur)}</td>
+      <td class="td-rate">${esc(d.rate)}</td>
+      <td class="td-timeline">${esc(displayValue(d, 'timeline'))}</td>
+      <td class="td-date">${esc(d.news_publish_date)}</td>
+      <td>${src}</td>
+      <td style="white-space:nowrap;font-size:11px">${esc(d.source1)}</td>
+      <td class="td-src2">${esc(d.source2)}</td>
+      <td class="td-comment">${esc(displayValue(d, 'comment'))}</td>
+      <td class="td-del"><button class="btn-del" onclick="deleteRow(${d._id})" title="${esc(t('deleteTitle'))}">&#x2715;</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function render() {
+  const filtered = getFiltered();
+  renderStats(filtered);
+  renderTable(filtered);
+}
+
+// ── Filter events ──────────────────────────────────────────────────────────
+['f-sbu','f-country','f-account','f-source','f-year'].forEach(id =>
+  document.getElementById(id).addEventListener('change', render)
+);
+document.getElementById('f-search').addEventListener('input', render);
+
+function resetFilters() {
+  ['f-sbu','f-country','f-account','f-source','f-year'].forEach(id =>
+    document.getElementById(id).value = ''
+  );
+  document.getElementById('f-search').value = '';
+  render();
+}
+
+// ── Import ─────────────────────────────────────────────────────────────────
+function openImport()  { document.getElementById('import-modal').classList.add('open'); }
+function closeImport() { document.getElementById('import-modal').classList.remove('open'); document.getElementById('import-text').value = ''; }
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) return [];
+  const sep = lines[0].includes('\t') ? '\t' : ',';
+
+  function splitLine(line) {
+    if (sep === '\t') return line.split('\t').map(v => v.trim().replace(/^"|"$/g,''));
+    const res = []; let cur = ''; let inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') { inQ = !inQ; }
+      else if (line[i] === ',' && !inQ) { res.push(cur.trim()); cur = ''; }
+      else cur += line[i];
+    }
+    res.push(cur.trim());
+    return res;
+  }
+
+  // Alias map: any Excel column name variation → canonical FIELD name
+  const ALIASES = {
+    'source type':     'announce_source',
+    'source_type':     'announce_source',
+    'sourcetype':      'announce_source',
+    'announce source': 'announce_source',
+    'announcesource':  'announce_source',
+    'news date':       'news_publish_date',
+    'publish date':    'news_publish_date',
+    'newsdate':        'news_publish_date',
+    'date':            'news_publish_date',
+    'capex meur':      'capex_meur',
+    'sbu lv2':         'sbu_lv2',
+    'sbu':             'sbu_lv2',
+  };
+
+  function resolveHeader(raw) {
+    const norm = raw.toLowerCase().trim().replace(/\s+/g,' ');
+    if (ALIASES[norm]) return ALIASES[norm];
+    const key = norm.replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'');
+    return FIELDS.find(f => f === key || f.replace(/_/g,'') === key.replace(/_/g,'')) || null;
+  }
+
+  const rawHeaders = splitLine(lines[0]);
+  const headers = rawHeaders.map(h => resolveHeader(h));
+
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    const vals = splitLine(lines[i]);
+    const obj  = {};
+    headers.forEach((canonical, j) => {
+      if (canonical) obj[canonical] = (vals[j] || '').trim();
+    });
+    if (obj.account || obj.expansion) rows.push(obj);
+  }
+  return rows;
+}
+
+function doImport() {
+  const text = document.getElementById('import-text').value;
+  if (!text.trim()) { alert(t('nothingToImport')); return; }
+  const rows = parseCSV(text);
+  if (!rows.length) {
+    alert(t('parseFailed'));
+    return;
+  }
+  allData = [...allData, ...assignIds(rows)];
+  populateFilters();
+  render();
+  closeImport();
+  alert(t('importSuccess', { count: rows.length, total: allData.length }));
+}
+
+// ── Delete row ─────────────────────────────────────────────────────────────
+function deleteRow(id) {
+  const row = allData.find(d => d._id === id);
+  if (!row) return;
+  const label = (row.account || t('thisRow')) + (row.news_publish_date ? ' (' + row.news_publish_date + ')' : '');
+  if (!confirm(t('deleteConfirm', { label }))) return;
+  allData = allData.filter(d => d._id !== id);
+  populateFilters();
+  render();
+}
+
+// ── Export CSV ─────────────────────────────────────────────────────────────
+function exportCSV() {
+  const header = FIELDS.join(',');
+  const rows   = allData.map(d =>
+    FIELDS.map(f => {
+      const v = String(d[f] || '');
+      return (v.includes(',') || v.includes('"') || v.includes('\n'))
+        ? '"' + v.replace(/"/g,'""') + '"'
+        : v;
+    }).join(',')
+  );
+  const csv  = header + '\n' + rows.join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'News_Intelligence_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+// ── Save self-contained HTML ───────────────────────────────────────────────
+function saveHTML() {
+  // Grab the current page's full HTML and inject updated allData into it
+  const src    = document.documentElement.outerHTML;
+  const marker = 'let allData = assignIds(';
+  const idx    = src.indexOf(marker);
+  if (idx === -1) { alert(t('saveDataError')); return; }
+
+  // Find the allData array while ignoring brackets inside quoted text.
+  const start = src.indexOf('[', idx + marker.length);
+  let depth = 0, end = -1, quote = '', escaped = false;
+  for (let i = start; i < src.length; i++) {
+    const char = src[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === quote) quote = '';
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '`') quote = char;
+    else if (char === '[') depth++;
+    else if (char === ']') {
+      depth--;
+      if (depth === 0) { end = i; break; }
+    }
+  }
+  if (start === -1 || end === -1) { alert(t('saveDataError')); return; }
+
+  // Save the 14 English fields plus 9 translation fields. IDs are regenerated on next load.
+  const cleanData = allData.map(row => {
+    const cleanRow = {};
+    FIELDS.forEach(field => { cleanRow[field] = row[field] ?? ''; });
+    return cleanRow;
+  });
+  const embeddedData = JSON.stringify(cleanData, null, 2)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
+  const newSrc = src.slice(0, start)
+    + embeddedData
+    + src.slice(end + 1);
+
+  const blob = new Blob(['<!DOCTYPE html>\n' + newSrc], { type: 'text/html;charset=utf-8;' });
+  const a    = document.createElement('a');
+  a.href     = URL.createObjectURL(blob);
+  a.download = 'News_Intelligence_Dashboard_' + new Date().toISOString().slice(0,10) + '.html';
+  a.click();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+document.getElementById('language-select').addEventListener('change', event => {
+  setLanguage(event.target.value);
+});
+applyTranslations();
+populateFilters();
+render();
+</script>
+</body>
+</html>

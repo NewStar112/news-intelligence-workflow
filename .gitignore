@@ -1,0 +1,24 @@
+# Local/private account configuration
+/config/account_allowlist.local.md
+/config/*_private*
+/private/
+
+# Input news and generated business data
+/input_news/*
+!/input_news/README.md
+/output/*
+!/output/README.md
+*.docx
+*.pdf
+*news_database*.xlsx
+!/templates/news_database_template.xlsx
+*news_database*.csv
+*populated*.html
+News_Intelligence_Dashboard_*.html
+News_Intelligence_20*.csv
+
+# Temporary / operating-system files
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
