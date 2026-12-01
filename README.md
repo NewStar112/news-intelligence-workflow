@@ -521,24 +521,14 @@ This repository is intended to publish reusable workflow assets, not private bus
 
 本仓库用于公开可复用的工作流资产，不用于公开私人商业情报。
 
-**Do not commit the following to a public repository:**
-
-**以下内容不得提交到公开仓库：**
-
-- Original Word/PDF news documents. / 原始 Word/PDF 新闻文件。
-- Populated Excel master databases. / 已填充真实新闻的 Excel 主库。
-- Private company, customer, or account allowlists. / 私人公司、客户或账户白名单。
-- Populated HTML dashboards containing non-public business information. / 含有非公开业务信息的 HTML 页面。
-- Internal source lists, confidential comments, credentials, API keys, or access tokens. / 内部来源清单、保密备注、账号凭据、API Key 或访问令牌。
-- Any information that your employer or client has not authorized for public release. / 雇主或客户未授权公开的任何信息。
 
 The `.gitignore` file helps reduce accidental uploads when using Git locally, but it does not automatically filter files selected in GitHub's browser upload interface. Always review the upload list manually.
 
 使用 Git 本地操作时，`.gitignore` 可以降低误上传风险，但 GitHub 网页上传不会自动根据它过滤文件。请务必手动检查上传清单。
 
-If confidential information is accidentally committed, deleting the file in a later commit does not erase it from Git history. Make the repository private immediately and follow your organization's incident-response process.
+If confidential information is accidentally committed, deleting the file in a later commit does not erase it from Git history. 
 
-如果不慎提交了保密信息，之后删除文件并不会自动清除 Git 历史记录。应立即将仓库改为 Private，并遵循所在组织的信息安全事件处理流程。
+如果不慎提交了保密信息，之后删除文件并不会自动清除 Git 历史记录。
 
 For more details, see [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
@@ -548,6 +538,6 @@ For more details, see [`docs/PRIVACY.md`](docs/PRIVACY.md).
 
 ## 8. License / 开源许可
 
-No open-source license is included at this stage. Public visibility does not automatically grant permission to reuse, modify, or redistribute the project. Select a license only after confirming that you have the right to publish and license all included materials.
+No open-source license is included at this stage.
 
-目前项目尚未附带开源许可证。仓库公开不代表其他人自动获得复制、修改或再分发的授权。请先确认自己拥有公开及授权项目内容的权利，再选择合适的许可证。
+目前项目尚未附带开源许可证。
