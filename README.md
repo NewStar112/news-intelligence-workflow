@@ -2,7 +2,7 @@
 
 **A reusable, company-neutral AI Agent workflow for batch news extraction, Excel database generation, and multilingual HTML sharing.**
 
-**一套可复用、可配置的 AI Agent 新闻处理工作流：批量读取 Word/PDF 新闻，按统一规则提取投资与扩产事件，整理为 Excel 主数据库，并将选定新闻导入支持四种语言的独立 HTML Dashboard。**
+**一套可复用、可配置的 AI Agent 新闻处理工作流：批量读取 Word/PDF 新闻，按统一规则提取投资与扩产事件，关注CapEx，整理为 Excel 主数据库，并将选定新闻导入支持四种语言的独立 HTML Dashboard。**
 
 > **No coding required for everyday use. / 日常使用无需编程。**  
 > You only need an Agent that can read the project files, access the news documents, and create or edit Excel workbooks.  
@@ -123,9 +123,9 @@ Scanned PDFs, screenshots, and image-only documents are not OCR-processed. Use P
 
 ### Step 3 — Configure your target companies and news focus / 第三步：配置目标公司白名单与新闻关注范围
 
-The workflow uses a **user-defined target company/account watchlist**. There is no fixed number of companies and no mandatory two-list structure. You may provide one consolidated list, or create multiple groups using categories that make sense for your own research.
+The workflow uses a **user-defined target company/account watchlist**. There is no fixed number of companies ，you may provide one consolidated list, or create multiple groups using categories that make sense for your own research.
 
-本工作流使用**用户自定义的目标公司/账户白名单**。公司数量不限，也不要求固定为两份名单。你可以只提供一份总名单，也可以按照自己的研究需要设置多个分组。
+本工作流使用**用户自定义的目标公司/账户白名单**。公司数量不限，你可以只提供一份总名单，也可以按照自己的研究需要设置多个分组。
 
 You can customize three things:
 
@@ -139,9 +139,9 @@ For local configuration, copy `config/account_allowlist.example.md` and rename t
 
 如需使用本地配置，请复制 `config/account_allowlist.example.md`，将副本命名为 `config/account_allowlist.local.md`，填写目标公司名单，并根据需要补充自定义分类和新闻关注范围。
 
-If no local configuration file exists, the Agent should ask which companies/accounts you want to track. It may also ask about optional categories or news topics if these have not been specified. It must **not** require separate Semi and Device lists.
+If no local configuration file exists, the Agent should ask which companies/accounts you want to track. It may also ask about optional categories or news topics if these have not been specified. 
 
-如果没有本地配置文件，Agent 应询问你希望跟踪哪些公司/账户；如果尚未说明，也可以询问是否需要自定义分类或新闻主题，但**不得强制要求提供 Semi 和 Device 两份名单**。
+如果没有本地配置文件，Agent 应询问你希望跟踪哪些公司/账户；如果尚未说明，也可以询问是否需要自定义分类或新闻主题。
 
 If no category is specified, the workflow uses `General` in the `sbu_lv2` field. If no news focus is specified, it uses the project's default Capex & Expansion scope. A custom focus can replace or refine that default when it remains compatible with the 23-column template.
 
@@ -196,7 +196,7 @@ config/account_allowlist.local.md
 
 如果存在，请读取其中的目标公司/账户名单、自定义分组、新闻关注范围和排除范围。
 
-如果不存在，请先询问我希望跟踪哪些公司或账户。公司数量不限，可以是一份总名单，也可以按我自己的业务、行业、产品或研究主题分组；不要求固定为 Semi 和 Device 两份名单。
+如果不存在，请先询问我希望跟踪哪些公司或账户。公司数量不限，可以是一份总名单，也可以按我自己的业务、行业、产品或研究主题分组。
 
 如我尚未说明，再询问是否需要自定义分类，以及希望提取或排除哪些新闻主题。不要替我推断或编造公司名单及研究重点。
 
